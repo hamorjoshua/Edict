@@ -36,6 +36,14 @@ export function showSeals(s: State) {
   )
 }
 
+function crest(i: number, count: number) {
+  const status =
+    count >= 2 ? 'permanent effect active' : count === 1 ? 'one more to activate' : 'two to activate'
+  return `<div class="crest" style="--wax:${colors[i]}" role="img" aria-label="${accounts[i]} · ${count} seals · ${status}">
+    <i class="${count > 0 ? 'set' : ''}"></i>${sprite(i)}<i class="${count > 1 ? 'set' : ''}"></i>
+  </div>`
+}
+
 function balances(s: State) {
   const old = s.status === 'live' ? expiring(s) : undefined
   const removed = old ? bills[old]![1] : undefined
@@ -45,8 +53,8 @@ function balances(s: State) {
         const stock = s.stock[i]!,
           floor = s.c.floor[i]!
         return box(
-          `${sprite(i)}<span>${a}</span><strong>${stock}</strong><span>${signed(s.income[i]! - (removed?.[i] ?? 0))}/yr</span>
-  <div class="bar"><i style="width:${(100 * stock) / 18}%"></i></div>Y12 ≥ ${floor}`,
+          `${crest(i, s.counts[i]!)}<span>${a}</span><strong>${stock}</strong><span>${signed(s.income[i]! - (removed?.[i] ?? 0))}/yr</span>
+  <div class="bar" style="--floor:${(100 * floor) / 18}%"><i style="width:${(100 * stock) / 18}%"></i></div>Y12 ≥ ${floor}`,
           'account' + (stock < floor ? ' risk' : ''),
         )
       })
@@ -54,6 +62,32 @@ function balances(s: State) {
     'balances',
   )
 }
+// Keep one seat per settlement. A grey seal still counts toward the permanent pair.
+function reign(s: State) {
+  const years = s.c.agenda.map((_, i) => {
+    const year = i + 1,
+      id = s.acts[i],
+      expired = year <= s.t - 6
+    const mark = id ? sprite(seal(id)) : year === s.t ? '✦' : ''
+    const state = id
+      ? bills[id]![0] + (expired ? ' expired' : ' in force')
+      : year === s.t
+        ? 'Vote now'
+        : 'Upcoming'
+    return `<span class="${expired ? 'expired' : year === s.t ? 'today' : year > s.t && year < s.t + 6 ? 'term' : ''}" title="Year ${year} · ${state}">
+      <i aria-hidden="true">${mark}</i>${year}<span class="sr"> · ${state}</span></span>`
+  })
+  return box(years.join(''), 'reign')
+}
+
+function changes(values: number[]) {
+  return values
+    .map((n, i) =>
+      n ? `<span class="${n > 0 ? 'gain' : 'cost'}">${accounts[i]} <b>${signed(n)}</b></span>` : '',
+    )
+    .join('')
+}
+
 export function board(s: State, target?: number) {
   const [j, n] = s.c.crises[s.t - 1]!,
     old = expiring(s)
@@ -77,16 +111,18 @@ export function board(s: State, target?: number) {
         tag = seal(k),
         count = s.counts[tag]!,
         effect = effects[tag]!
-      const stamp = `<span class="stamp" style="color:${colors[tag]}">${accounts[tag]} ${count + 1}</span>`
+      const stamp = `<span class="stamp" style="--wax:${colors[tag]}">
+        ${sprite(tag)}${accounts[tag]} ${count + 1}</span>`
       return option(
         k,
-        sprite(tag) +
-          box(
-            between('<strong>' + name + '</strong>', stamp) +
-              small(change(v)) +
-              (count === 1 ? box('Permanent · ' + effect[0] + small(change(effect[1])), 'consequence') : ''),
-            'bill',
-          ),
+        stamp +
+          '<strong>' +
+          name +
+          '</strong>' +
+          box(changes(v), 'annual') +
+          (count === 1
+            ? box('<b>Permanent · ' + effect[0] + '</b>' + changes(effect[1]), 'consequence')
+            : ''),
         target,
         false,
         'law',
@@ -94,15 +130,15 @@ export function board(s: State, target?: number) {
     })
     .join('')
   return (
-    box(balances(s) + crisis, 'position') +
+    box(balances(s) + reign(s) + crisis, 'position') +
     box(
       between(
-        box(cap('Choose 1 of 3') + small('Annual change · 6 years'), 'ballot-label'),
+        box(cap('Enact one law') + small('Annual change · 6 years'), 'ballot-label'),
         button('seals', sprite(7) + 'Seals & effects'),
       ) +
-        box(laws, 'stack') +
+        box(laws, 'ballot') +
         (s.acts.length
-          ? small('Last vote · ' + bills[s.acts.at(-1)!]![0] + ' · Details in History')
+          ? small('Last vote · ' + bills[s.acts.at(-1)!]![0])
           : small('Zero loses now. Y12 marks your final minimum.')),
       'choices',
     )

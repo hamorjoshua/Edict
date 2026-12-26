@@ -8,6 +8,10 @@ Govern for twelve years. Each law changes income for six settlements. A second s
 
 ## Playing
 
+Read the five banners above the ballot. A black tick marks each final minimum. The two sockets beside a crest fill as that seal passes. A full pair keeps its effect even when the laws expire.
+
+The star marks the open year. The gold line shows the years left in the charter that a new law will affect. Faded seals mark expired laws. Each card lists income changes above the dashed line and any new permanent effect below it.
+
 Choose a law to pass it. Calendar shows the fixed ballots, crises and expiring laws. Seals & effects shows which permanent changes are active. Cases 01–24 preserve the original charters. Cases 25–48 are the new set.
 
 The account strip stays in view while you read the ballot. Rates already reflect the expiring law. A crisis hits once. The printed changes to annual income last six settlements, and the second seal of a type adds its permanent income change. Zero loses immediately. The Y12 line is the final requirement.
