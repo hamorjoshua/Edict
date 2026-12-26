@@ -21,9 +21,46 @@ export function table(headings: string[], rows: (string | number)[][], current =
     )
     .join('')}</tbody></table>`
 }
-export function modal(title: string, content: string) {
+// One browser history entry per open sheet. Changing a filter stays within it.
+let popping = false
+export function bindPanels(sheet: HTMLDialogElement) {
+  window.addEventListener('popstate', () => {
+    if (popping) {
+      popping = false
+      if (sheet.open) window.history.pushState({ sheet: true }, '')
+    } else if (sheet.open) sheet.close()
+  })
+  sheet.addEventListener('close', () => {
+    if (!sheet.open && window.history.state?.sheet && !popping) {
+      popping = true
+      window.history.back()
+    }
+  })
+}
+
+let remembered: { key: string; top: number } | undefined
+export function modal(title: string, content: string, focus?: string, key?: string) {
   const sheet = document.querySelector('dialog')!
   sheet.innerHTML = `<div class="sheet-head"><h2 id="sheet-title">${title}</h2>${button('close', 'Close')}</div><div class="sheet-body">${content}</div>`
-  if (!sheet.open) sheet.showModal()
+  if (!sheet.open) {
+    if (!popping && !window.history.state?.sheet) window.history.pushState({ sheet: true }, '')
+    sheet.showModal()
+  }
+  sheet.onscroll = null
   sheet.scrollTop = 0
+  const anchor = focus && sheet.querySelector<HTMLElement>(focus)
+  if (anchor)
+    sheet.scrollTop = Math.max(
+      0,
+      anchor.getBoundingClientRect().top -
+        sheet.querySelector('.sheet-head')!.getBoundingClientRect().bottom -
+        8,
+    )
+  if (key) {
+    if (remembered?.key === key) sheet.scrollTop = remembered.top
+    remembered = { key, top: sheet.scrollTop }
+    sheet.onscroll = () => {
+      if (sheet.open) remembered = { key, top: sheet.scrollTop }
+    }
+  }
 }

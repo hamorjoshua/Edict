@@ -10,11 +10,15 @@ Govern for twelve years. Each law changes income for six settlements. A second s
 
 Choose a law to pass it. Calendar shows the fixed ballots, crises and expiring laws. Seals & effects shows which permanent changes are active. Cases 01–24 preserve the original charters. Cases 25–48 are the new set.
 
-Each law carries its account’s wax seal and the count you would reach by passing it. A separate line shows the permanent income change when a second seal is at stake. The crisis notice names the expiring law and its effect on income.
+The account strip stays in view while you read the ballot. Rates already reflect the expiring law. A crisis hits once. The printed changes to annual income last six settlements, and the second seal of a type adds its permanent income change. Zero loses immediately. The Y12 line is the final requirement.
 
-Choose **Learn to play** for a worked example or **Practice** for two shorter positions with undo. **Casebook** holds 48 challenges with separate saves. Filter by **Unsolved** or **Solved** to find a case. The main button resumes your current challenge or suggests an unsolved case after a win. Committed challenge moves are final. Retrying keeps earlier wins.
+Open **Calendar** at the current year or inspect **Seals & effects** without voting. **History** breaks down each account from opening stock to closing stock. A rapid second tap in the same place is ignored as the ballot changes.
+
+Choose **Learn to play** for a worked example or **Practice** for two shorter positions with undo. **Casebook** holds 48 challenges with separate saves. Filter by **Unsolved** or **Solved** to find a case. The case button resumes your current challenge or suggests an unsolved case after a win. Committed challenge moves are final. Retrying keeps earlier wins.
 
 The game records progress under `edict:edition-v` in the current browser. If storage is blocked, progress lasts for the open tab. **Playtest record** exports up to 100 ended or restarted attempts as Edition V JSON, including any optional ratings. Guided and practice games stay out of the export. Nothing is sent to a server.
+
+On a first visit, **Learn to play** comes first. In portrait play, the turn counter shares the navigation bar. Browser Back can dismiss an open panel. For the mobile regression checks see [Phone checks](docs/phone-checks.md).
 
 ## Running it
 

@@ -1,0 +1,301 @@
+/* A single status header leaves room for the board on a phone. */
+.actions .grid button {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 6px;
+  justify-content: center;
+  padding-block: 6px;
+}
+.actions .grid small {
+  grid-column: 1/-1;
+  color: inherit;
+  font-size: 12px;
+}
+.actions .launch:not(.primary) {
+  color: var(--light);
+  border: 1px solid var(--gold);
+  outline: none;
+}
+.actions .launch small {
+  font-size: 12px;
+  text-align: right;
+  opacity: 1;
+}
+.actions .launch {
+  padding-block: 7px;
+}
+.actions .grid .primary {
+  background: var(--gold);
+  color: var(--bar);
+}
+.turn-tag {
+  text-align: center;
+}
+.turn-tag small {
+  display: none;
+}
+.live .coach {
+  position: static;
+  box-shadow: none;
+}
+.live .coach p {
+  display: inline;
+  margin: 0;
+}
+.live .coach .cap {
+  margin-right: 6px;
+}
+.live button:disabled {
+  opacity: 0.76;
+}
+.live button.cue {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.live.guided .cue {
+  scroll-margin-top: 6px;
+}
+@media (max-width: 799px) {
+  .turn-tag {
+    display: grid;
+    place-items: center;
+    position: relative;
+    min-height: 48px;
+  }
+  .turn-tag small {
+    display: block;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+    position: absolute;
+    bottom: 4px;
+    white-space: nowrap;
+  }
+  .turn-tag button,
+  .turn-tag > .cap {
+    padding-bottom: 16px;
+  }
+  .top .turn-tag button {
+    padding-bottom: 16px;
+  }
+  .turn-tag .cap {
+    color: var(--light);
+  }
+  .top:has(.turn-tag) {
+    background:
+      linear-gradient(90deg, var(--bar) 2%, color-mix(in srgb, var(--bar) 79%, transparent), var(--bar) 98%),
+      var(--cover) center var(--horizon, 43%) / cover;
+  }
+  .live .mast {
+    display: none;
+  }
+  .page.live {
+    padding-top: var(--gap);
+    padding-bottom: var(--gap);
+    --gap: 8px;
+  }
+  .live .coach {
+    padding: 7px 10px;
+    line-height: 1.28;
+  }
+  .live .position {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+    box-shadow: 0 3px 0 var(--paper);
+  }
+  .live.guided .cue {
+    scroll-margin-top: 6px;
+  }
+  @media (max-height: 740px) {
+    .page.live {
+      --pad: 10px;
+      --gap: 6px;
+    }
+    .live .coach {
+      font-size: 13px;
+    }
+  }
+  @media (max-height: 545px) {
+    .live .position {
+      position: static;
+    }
+  }
+}
+@media (max-width: 365px) {
+  .page.live {
+    --gap: 5px;
+    --pad: 7px;
+  }
+  .actions .grid button {
+    font-size: 13px;
+  }
+  .actions .launch small {
+    font-size: 11.5px;
+  }
+}
+@media (max-height: 625px) {
+  .actions .grid button {
+    padding-block: 4px;
+  }
+}
+
+.live .consequence small {
+  display: inline;
+  color: inherit;
+}
+.live .consequence small::before {
+  content: ' · ';
+}
+.live .consequence {
+  font-weight: 700;
+}
+.live .ballot-label {
+  line-height: 1.1;
+}
+.live .callout small {
+  color: #623229;
+}
+.live [data-op='seals'] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+}
+.live [data-op='seals'] .sprite {
+  width: 28px;
+  margin: 0;
+}
+@media (max-width: 799px) {
+  .live .balances {
+    padding: 4px 0;
+  }
+  .live .account .sprite {
+    width: 28px;
+  }
+  .live .account {
+    line-height: 1.2;
+  }
+  .live .account strong {
+    font-size: 23px;
+  }
+  .live .account span:first-of-type {
+    font-size: 12px;
+  }
+  .live .callout {
+    padding: 6px 9px;
+  }
+  .live .callout small {
+    margin-top: 1px;
+    line-height: 1.23;
+  }
+  .live .callout h3 {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: bold;
+  }
+  .live .callout .sprite {
+    width: 34px;
+  }
+  .live .callout .cap {
+    font-size: 12px;
+    padding: 2px 6px;
+  }
+  .live .law {
+    padding: 7px 9px;
+    gap: 7px;
+    min-height: 66px;
+  }
+  .live .law .sprite {
+    width: 37px;
+  }
+  .live .consequence {
+    margin-top: 3px;
+    padding-top: 3px;
+  }
+  .live .law small {
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+  .live .choices > .between {
+    padding-block: 0;
+  }
+  .live .bill strong {
+    font-size: 17px;
+  }
+  .live .choices {
+    gap: 4px;
+  }
+  @media (max-height: 760px) {
+    .live .law {
+      min-height: 58px;
+      padding: 5px 8px;
+    }
+    .live .law .sprite {
+      width: 32px;
+    }
+    .live .consequence {
+      font-size: 12px;
+    }
+    .live .consequence small {
+      font-size: 12px;
+    }
+    .live .account .sprite {
+      width: 22px;
+    }
+    .live .bar {
+      display: none;
+    }
+    .live .position {
+      gap: 4px;
+    }
+    .live .account {
+      gap: 0;
+    }
+  }
+  @media (max-height: 620px), (max-width: 360px) {
+    .live .account .sprite,
+    .live .callout .sprite {
+      display: none;
+    }
+    .live .law {
+      padding: 5px;
+      gap: 4px;
+    }
+    .live .bill strong {
+      font-size: 15px;
+    }
+    .live .law .sprite {
+      width: 24px;
+    }
+    .live .account span:first-of-type {
+      font-size: 11px;
+    }
+    .live .callout {
+      padding: 4px 7px;
+    }
+    .live .account strong {
+      font-size: 21px;
+    }
+    .live .balances {
+      margin-inline: 0;
+    }
+    .live .law small {
+      font-size: 12px;
+    }
+    .guided .law:disabled {
+      display: none;
+    }
+  }
+}
+
+.actions .launch:not(.primary) {
+  background: #ffffff0b;
+  box-shadow: none;
+}
+.actions .grid .primary .icon,
+.actions .launch:not(.primary) .icon {
+  color: inherit;
+}

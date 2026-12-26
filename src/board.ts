@@ -37,14 +37,16 @@ export function showSeals(s: State) {
 }
 
 function balances(s: State) {
+  const old = s.status === 'live' ? expiring(s) : undefined
+  const removed = old ? bills[old]![1] : undefined
   return box(
     accounts
       .map((a, i) => {
         const stock = s.stock[i]!,
           floor = s.c.floor[i]!
         return box(
-          `${sprite(i)}<span>${a}</span><strong>${stock}</strong><span>${signed(s.income[i]!)}/yr</span>
-  <div class="bar"><i style="width:${(100 * stock) / 18}%"></i></div>Min ${floor}`,
+          `${sprite(i)}<span>${a}</span><strong>${stock}</strong><span>${signed(s.income[i]! - (removed?.[i] ?? 0))}/yr</span>
+  <div class="bar"><i style="width:${(100 * stock) / 18}%"></i></div>Y12 ≥ ${floor}`,
           'account' + (stock < floor ? ' risk' : ''),
         )
       })
@@ -55,12 +57,18 @@ function balances(s: State) {
 export function board(s: State, target?: number) {
   const [j, n] = s.c.crises[s.t - 1]!,
     old = expiring(s)
+  const next = s.c.crises[s.t]
+  const ends = s.acts[s.t - 6]
+  const ahead = next
+    ? small('Next · ' + accounts[next[0]] + ' −' + next[1] + (ends ? ' · ' + bills[ends]![0] + ' ends' : ''))
+    : small('Final year · reach every minimum')
   const crisis = box(
     sprite(6) +
-      between('<h3>' + accounts[j] + ' crisis</h3>', cap('−' + n)) +
+      between('<h3>' + accounts[j] + ' −' + n + ' this year only</h3>', cap('Y' + s.t)) +
       (old
-        ? small('Expires · ' + bills[old]![0]) + small('Income shift · ' + reversed(old))
-        : small('No law expires this year.')),
+        ? small('Expires · ' + bills[old]![0] + ' · Rates above updated')
+        : small('Rates shown before your vote.')) +
+      ahead,
     'callout',
   )
   const laws = legal(s)
@@ -88,14 +96,14 @@ export function board(s: State, target?: number) {
   return (
     box(balances(s) + crisis, 'position') +
     box(
-      between(cap('Pass one law'), small('Applies for 6 years')) +
+      between(
+        box(cap('Choose 1 of 3') + small('Annual change · 6 years'), 'ballot-label'),
+        button('seals', sprite(7) + 'Seals & effects'),
+      ) +
         box(laws, 'stack') +
-        button('seals', sprite(7) + 'Seals & effects', '', 'full') +
-        small(
-          s.acts.length
-            ? 'Last vote · ' + bills[s.acts.at(-1)!]![0]
-            : 'The second seal of each type changes income permanently.',
-        ),
+        (s.acts.length
+          ? small('Last vote · ' + bills[s.acts.at(-1)!]![0] + ' · Details in History')
+          : small('Zero loses now. Y12 marks your final minimum.')),
       'choices',
     )
   )
@@ -136,20 +144,51 @@ export function result(s: State) {
       : empty.length
         ? 'Year ' + s.t + ' left ' + empty.join(' and ') + ' empty.'
         : short.join(' and ') + ' fell below the final minimum.'
-  return { reason, details: balances(s) }
+  const previous = s.acts.slice(0, -1).reduce(apply, initial(s.c))
+  const failed = accounts
+    .map((_, i) => i)
+    .filter((i) => !s.stock[i] || (s.t === 12 && s.stock[i]! < s.c.floor[i]!))
+  const explanation = failed.length
+    ? box(
+        cap('Last vote · ' + bills[s.acts.at(-1)!]![0]) +
+          failed
+            .map(
+              (i) =>
+                settlement(previous, s, i) +
+                small(
+                  s.stock[i] ? 'Year 12 minimum · ' + s.c.floor[i] : 'Zero ends the charter immediately.',
+                ),
+            )
+            .join(''),
+      )
+    : ''
+  return { reason, details: explanation + balances(s) }
+}
+function settlement(before: State, after: State, i: number) {
+  const [j, n] = before.c.crises[before.t - 1]!
+  return (
+    '<p><b>' +
+    accounts[i] +
+    '</b> ' +
+    before.stock[i] +
+    ' ' +
+    signed(after.income[i]!) +
+    ' income' +
+    (i === j ? ' −' + n + ' crisis' : '') +
+    ' → <b>' +
+    after.stock[i] +
+    '</b></p>'
+  )
 }
 export function history(c: Scenario, path: number[]) {
   let state = initial(c)
   return (
-    '<p>' +
-    accounts.join(' / ') +
-    '</p>' +
+    '<p>Opening stock, income and crisis → closing stock. Stocks are limited to 0–18.</p>' +
     path
       .map((k, i) => {
         const s = state
         state = apply(s, k)
-        const [j, n] = c.crises[i]!,
-          out = expiring(s)
+        const out = expiring(s)
         return box(
           sprite(8) +
             cap('Year ' + (i + 1)) +
@@ -158,9 +197,7 @@ export function history(c: Scenario, path: number[]) {
             '</h3>' +
             (out ? small('Expired · ' + bills[out]![0]) : '') +
             (s.counts[seal(k)] === 1 ? small('Activated · ' + effects[seal(k)]![0]) : '') +
-            small('Income · ' + state.income.map(signed).join(' / ')) +
-            small('Crisis · ' + accounts[j] + ' −' + n) +
-            small('Close · ' + state.stock.join(' / ')),
+            accounts.map((_, i) => settlement(s, state, i)).join(''),
         )
       })
       .reverse()
