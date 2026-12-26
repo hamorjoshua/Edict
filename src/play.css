@@ -289,6 +289,7 @@
   text-decoration: line-through;
 }
 .ballot {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(5px, 1.8vw, 12px);
@@ -561,4 +562,149 @@
   .live .callout {
     padding-block: 2px;
   }
+}
+
+/* Keep the five banners inside their column on narrow two-column boards. */
+@media (min-width: 800px) and (max-width: 910px) {
+  .live .account .sprite {
+    width: 36px;
+  }
+  .live .account span:first-of-type {
+    font-size: 12px;
+  }
+  .live .account strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 395px) {
+  .finish .account .sprite {
+    width: 26px;
+  }
+  .finish .account span:first-of-type {
+    font-size: 11px;
+  }
+  .finish .account strong {
+    font-size: 20px;
+  }
+}
+
+/* Show the settled change beside the new total, without moving the numbers. */
+.account strong {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
+.delta {
+  position: absolute;
+  left: calc(50% + min(16px, 17cqw));
+  top: 50%;
+  translate: 0 -50%;
+  width: min(27px, 32cqw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #306128;
+  box-shadow:
+    inset 0 0 0 1px #53261255,
+    inset 0 0 0 2px #ffea9955;
+  color: white;
+  font:
+    800 clamp(11px, 17cqw, 14px)/1 'DM Sans',
+    sans-serif;
+  animation: balance-change 1800ms ease-out both;
+}
+.delta.wide {
+  font-size: clamp(10px, 14cqw, 12px);
+  letter-spacing: -0.05em;
+}
+.delta.cost {
+  background: #962637;
+}
+@keyframes balance-change {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The vote rises above the pinned accounts. The calendar takes its seal. */
+.ballot[inert] .law {
+  transition: none;
+}
+.law.passed {
+  z-index: 2;
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 0 0 3px #fff3d3,
+    inset 0 0 0 4px #b48a42,
+    0 10px 20px #57211244;
+}
+.ballot[data-year]::before {
+  content: '✦  ' attr(data-year) '  ✦';
+  font: var(--weight) clamp(21px, 6vw, 32px)/1.2 var(--type);
+  color: var(--accent);
+  text-align: center;
+  letter-spacing: 0.04em;
+  white-space: pre;
+  position: absolute;
+  top: 10%;
+  width: 100%;
+}
+.ballot[data-year] .law {
+  position: relative;
+  filter: none;
+  opacity: 1;
+}
+.ballot[data-year] .law:first-child {
+  z-index: 2;
+}
+.ballot[data-year] .law:nth-child(2) {
+  z-index: 1;
+}
+.card-back {
+  opacity: 0;
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid #a87235;
+  box-shadow:
+    inset 0 0 0 3px #57182a,
+    inset 0 0 0 4px #e5b865,
+    inset 0 0 0 7px #681828,
+    inset 0 0 0 8px #b48348;
+  background:
+    url('./art/emblem.svg') center / 60% 60% no-repeat,
+    repeating-linear-gradient(45deg, #ffdb811c 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(-45deg, #ffdb811c 0 1px, transparent 1px 10px),
+    radial-gradient(#902e38, #500e1c);
+}
+.ballot[data-year]:not(.still)::before {
+  animation: year-heading 540ms ease-out both;
+}
+@keyframes year-heading {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+}
+@media (max-height: 640px) and (max-width: 799px) {
+  .guided .ballot[data-year]:not(.still)::before {
+    top: 0;
+    font-size: 16px;
+  }
+}
+.ballot.still::before {
+  top: 50%;
+  translate: 0 -50%;
+}
+.ballot.still .law {
+  visibility: hidden;
 }

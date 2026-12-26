@@ -1,3 +1,4 @@
+import { changeYear } from './deal.ts'
 import { showSeals } from './board.ts'
 import { start } from './frame/start.ts'
 import './style.css'
@@ -337,14 +338,16 @@ function reset() {
   current().path = []
   refresh()
 }
-function commit(a: Action) {
+function commit(a: Action, chosen: HTMLButtonElement) {
   if (data.mode === 'guide' && !same(a, target())) return
-  const next = apply(position(), a)
+  const before = position()
+  const next = apply(before, a)
   path().push(a)
   if (data.mode === 'challenge' && next.status !== 'live') logRun(data, next.status)
   if (data.mode === 'guide' && next.status === 'won') data.tutorial = true
   if (data.mode === 'practice' && next.status === 'won') data.practiced[data.exercise] = true
-  refresh()
+  save()
+  void changeYear(chosen, before, next, draw)
 }
 
 function playtest() {
@@ -380,9 +383,6 @@ function download() {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
-// A replacement ballot can land under the same finger. Allow keyboard
-// activation and quick taps on a different law without a global delay.
-let vote: { time: number; x: number; y: number } | undefined
 document.addEventListener('click', (event) => {
   const el =
     event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-op]') : null
@@ -411,22 +411,9 @@ document.addEventListener('click', (event) => {
       return workshop()
     case 'practice':
       return exercise(n)
-    case 'move': {
-      if (event.isTrusted && event.detail) {
-        const { timeStamp: time, clientX: x, clientY: y } = event
-        if (vote && time - vote.time < 380 && Math.hypot(x - vote.x, y - vote.y) < 30) {
-          vote.time = time
-          notice.textContent = 'Repeat tap ignored. ' + progress(position())
-          return
-        }
-        commit(n)
-        // Start the grace period only after the new ballot exists. Queued
-        // touches carry their original timestamps even on a busy device.
-        vote = { time: performance.now(), x, y }
-        return
-      }
-      return commit(n)
-    }
+    case 'move':
+      if (!el.closest('[inert]')) commit(n, el)
+      return
     case 'undo':
       if (data.mode === 'practice' && path().length > practiceCase().prefix.length) {
         path().pop()
