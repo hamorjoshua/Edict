@@ -4,11 +4,11 @@ import { frame } from './src/frame/plugin.ts'
 export default defineConfig({
   plugins: [
     frame({
-      name: 'The Kingdom of Unintended Consequences',
+      name: 'Right of Reply',
       shortName: 'Edict',
-      description: 'Rule for twelve years. Pass laws that expire and live with effects that last.',
-      bar: '#351317',
-      paper: '#f3e8d2',
+      description: 'Every law binds both parties. The opposition gets first refusal.',
+      bar: '#9a4b23',
+      paper: '#faf9f5',
     }),
   ],
 })
