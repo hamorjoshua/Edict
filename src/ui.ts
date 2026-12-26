@@ -1,7 +1,7 @@
 // Templates only receive game text, numbers and labels from the bundled catalog.
 export const num = (n: number) => String(n).padStart(2, '0')
 export const button = (op: string, label: string, value: string | number = '', cls = '', disabled = false) =>
-  `<button type="button" data-op="${op}" data-v="${value}" class="${cls}" ${disabled ? 'disabled' : ''}>${label}</button>`
+  `<button type="button" data-op="${op}" data-v="${value}" class="${cls}" ${disabled ? 'disabled' : ''} ${['filter', 'rate', 'freight', 'build'].includes(op) ? 'aria-pressed="' + cls.includes('selected') + '"' : ''}>${label}</button>`
 export const box = (html: string, cls = 'card') => `<div class="${cls}">${html}</div>`
 export const between = (left: string, right: string) => box(left + right, 'between')
 export const small = (value: string) => `<small>${value}</small>`
