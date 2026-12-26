@@ -12,7 +12,8 @@ Build with `npm run build` and serve the result with `npm run preview`. Test in 
 ## Game checks
 
 - Start Case 01. Choose Open press. The law should land on year 1 before the next three flip over. Tap the same spot and other cards during the deal. Expect year 2 with a single entry in History. Check again after reloading mid-deal.
-- Look for Food −3, Knowledge +2, Order −2 and Joy +1 beside their totals. Treasury stays at 11 with no circle. The circles fade without moving the numbers. Compare a capped account with History and check the last vote on the results page.
+- Look for Food −3, Knowledge +2, Order −2 and Joy +1 beside their totals. Treasury stays at 11 with no circle. Wait five seconds, open and close History, then reload. All four changes should still be visible.
+- Choose Conscription. The old circles should fade as the law leaves the ballot. Only Knowledge −1 should remain beside the new totals. Compare a capped account with History and check that the final changes stay on the results page.
 - Repeat with reduced motion enabled. Expect a brief year heading, the same circles and no moving cards. Check that returning home or undoing in Practice during a transition leaves the new screen usable.
 - In year 7 check that the first law has expired. The rate shown above the ballot already includes its removal. All three laws, including any new permanent changes, should fit alongside the accounts at 390 × 664.
 - Open Calendar in year 11. Confirm the highlighted year and year 12 are visible. Scroll, close and reopen at the same turn. Inspect Seals & effects without voting.
