@@ -612,7 +612,6 @@
   font:
     800 clamp(11px, 17cqw, 14px)/1 'DM Sans',
     sans-serif;
-  animation: balance-change 1800ms ease-out both;
 }
 .delta.wide {
   font-size: clamp(10px, 14cqw, 12px);
@@ -621,14 +620,10 @@
 .delta.cost {
   background: #962637;
 }
-@keyframes balance-change {
-  0%,
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
+/* Only the outgoing ballot has a passed law. Keep the new changes through the deal. */
+.live:has(.law.passed) .delta {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
 }
 
 /* The vote rises above the pinned accounts. The calendar takes its seal. */

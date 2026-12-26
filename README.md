@@ -18,7 +18,7 @@ The account strip stays in view while you read the ballot. Rates already reflect
 
 Open **Calendar** at the current year or inspect **Seals & effects** without voting. **History** breaks down each account from opening stock to closing stock. The chosen law flies to its year on the calendar. The other two cards clear and the next three turn over one at a time. You can vote again when all three have landed. With reduced motion enabled, a brief year heading replaces the deal.
 
-Green and red circles beside the totals show how much each account gained or lost that year, including the crisis and the 0–18 limits. Unchanged totals have no circle.
+Green and red circles beside the totals show how much each account gained or lost that year, including the crisis and the 0–18 limits. The circles stay visible until you choose another law. Unchanged totals have no circle.
 
 Choose **Learn to play** for a worked example or **Practice** for two shorter positions with undo. **Casebook** holds 48 challenges with separate saves. Filter by **Unsolved** or **Solved** to find a case. The case button resumes your current challenge or suggests an unsolved case after a win. Committed challenge moves are final. Retrying keeps earlier wins.
 
@@ -49,7 +49,7 @@ Anything merged into `main` is tested, built and published at <https://hamorjosh
 
 ## Source
 
-- `src/main.ts` starts the app and handles navigation and input. `src/board.ts` draws the position, reference panels, history and results. `src/deal.ts` handles the vote, year transition and temporary balance indicators.
+- `src/main.ts` starts the app and handles navigation and input. `src/board.ts` draws the position, reference panels, history and results. `src/deal.ts` handles the vote, year transition and balance indicators.
 - `src/rules.ts` applies checked actions to immutable positions. `src/catalog.ts` and `src/content.ts` contain the game tables and fixed scenarios.
 - `src/save.ts` checks saved command histories and stores local progress. `src/solutions.test.ts` contains spoilers and stays out of the browser bundle.
 - [The shared frame](src/frame/README.md) handles installation, offline caches, updates and safe areas.

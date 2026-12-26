@@ -39,7 +39,7 @@ function collect(ballot: HTMLElement, chosen: HTMLButtonElement) {
   })
 }
 
-function showChanges(before: State, after: State) {
+export function showChanges(before: State, after: State) {
   const changes: string[] = []
   document.querySelectorAll('.balances .account strong').forEach((total, i) => {
     // Only the settled totals include crises, expiring laws and the stock limits.
@@ -50,7 +50,6 @@ function showChanges(before: State, after: State) {
     badge.setAttribute('aria-hidden', 'true')
     badge.textContent = signed(delta)
     if (Math.abs(delta) >= 10) badge.classList.add('wide')
-    badge.addEventListener('animationend', () => badge.remove())
     total.append(badge)
     changes.push(accounts[i] + ' ' + badge.textContent)
   })
@@ -96,7 +95,7 @@ async function play(animations: Animation[]) {
   await Promise.allSettled(animations.map((animation) => animation.finished))
 }
 
-export async function changeYear(chosen: HTMLButtonElement, before: State, after: State, draw: () => void) {
+export async function changeYear(chosen: HTMLButtonElement, after: State, draw: () => void) {
   const old = chosen.closest<HTMLElement>('.ballot')!
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches && !!chosen.animate
   old.inert = true
@@ -105,7 +104,6 @@ export async function changeYear(chosen: HTMLButtonElement, before: State, after
   // Undo or navigation may have replaced the page during collection.
   if (!old.isConnected) return
   draw()
-  showChanges(before, after)
   if (after.status !== 'live') return
 
   const next = document.querySelector<HTMLElement>('.ballot')!

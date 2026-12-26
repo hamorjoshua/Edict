@@ -1,4 +1,4 @@
-import { changeYear } from './deal.ts'
+import { changeYear, showChanges } from './deal.ts'
 import { showSeals } from './board.ts'
 import { start } from './frame/start.ts'
 import './style.css'
@@ -303,6 +303,10 @@ function play() {
     ? box(journal() + restart + button('reference', label('book', labels.reference)), 'tools')
     : ''
   notice.textContent = turn + (isGuide && live ? '. ' + lessons[path().length] : '')
+  // Rebuild the last vote's changes on resume, reload and undo as well as on a new deal.
+  if (s.acts.length > (warm ? practiceCase().prefix.length : 0)) {
+    showChanges(replay(s.c, s.acts.slice(0, -1)), s)
+  }
 }
 function draw(up = true) {
   document.getElementById('app')!.classList.toggle('cover', data.mode === 'home')
@@ -340,14 +344,13 @@ function reset() {
 }
 function commit(a: Action, chosen: HTMLButtonElement) {
   if (data.mode === 'guide' && !same(a, target())) return
-  const before = position()
-  const next = apply(before, a)
+  const next = apply(position(), a)
   path().push(a)
   if (data.mode === 'challenge' && next.status !== 'live') logRun(data, next.status)
   if (data.mode === 'guide' && next.status === 'won') data.tutorial = true
   if (data.mode === 'practice' && next.status === 'won') data.practiced[data.exercise] = true
   save()
-  void changeYear(chosen, before, next, draw)
+  void changeYear(chosen, next, draw)
 }
 
 function playtest() {
