@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { guide, line } from './content.ts'
+import { cases, guide, line } from './content.ts'
 import { initial, apply, legal, seal } from './rules.ts'
 import { sprite } from './icons.ts'
 import { accounts, bills, effects } from './catalog.ts'
-import { board } from './board.ts'
+import { board, result, history, reference } from './board.ts'
 
 test('ballots show the correct numbered seal, expiry and only newly triggered permanent changes', () => {
   let s = initial(guide)
@@ -24,4 +24,23 @@ test('ballots show the correct numbered seal, expiry and only newly triggered pe
     if (s.t > 6) assert.ok(html.includes('Expires · ' + bills[s.acts[s.t - 7]!]![0]))
     s = apply(s, k)
   }
+})
+
+test('year seven shows the effective rates after expiry, and calendar highlights the current year', () => {
+  const s = [31, 3, 4, 17, 7, 19].reduce(apply, initial(cases[0]!))
+  const html = board(s)
+  assert.match(html, /Expires · Open press/)
+  assert.match(html, /Order<\/span><strong>1<\/strong><span>\+3\/yr/)
+  assert.match(html, /Y12 ≥ 3/)
+  assert.match(html, /Next ·/)
+  assert.match(reference(s, s.acts), /coach"><span class="cap">Year 7/)
+})
+
+test('a loss explains the vote, income and crisis from the last opening stock', () => {
+  const path = [27, 35, 3, 31, 28, 19, 17]
+  const c = cases[24]!
+  const lost = path.reduce(apply, initial(c))
+  assert.equal(lost.status, 'lost')
+  assert.match(history(c, path), /Food<\/b> 2 −1 income −5 crisis → <b>0/)
+  assert.match(result(lost).details, /Food<\/b> 2 −1 income −5 crisis → <b>0/)
 })
