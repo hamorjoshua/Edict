@@ -1,10 +1,11 @@
+import { sprite } from './icons.ts'
 import { accounts, bills, effects } from './catalog.ts'
 import { apply, expiring, initial, legal, seal, type State, type Scenario } from './rules.ts'
 import { between, box, button, cap, option, signed, small, modal } from './ui.ts'
 
 export const labels = { journal: 'History', reference: 'Calendar', win: 'Charter fulfilled', unitSuffix: '' }
 export const progress = (s: State) => 'Year ' + s.t + ' / 12'
-const colors = ['#756200', '#975312', '#2c617c', '#67468d', '#a0364c']
+const colors = ['#865407', '#315921', '#284c81', '#952d24', '#952451']
 const change = (v: number[]) =>
   v
     .map((n, i) => (n ? accounts[i] + ' ' + signed(n) : ''))
@@ -16,7 +17,8 @@ const seals = (s?: State) =>
     .map(([label, values], i) => {
       const count = s?.counts[i] ?? 0
       return box(
-        between('<b>' + accounts[i] + ' · ' + label + '</b>', s ? cap(count + ' seals') : '') +
+        sprite(i) +
+          between('<b>' + accounts[i] + ' · ' + label + '</b>', s ? cap(count + ' seals') : '') +
           small(change(values)) +
           (s ? small(count >= 2 ? 'Active' : count === 1 ? 'Next seal activates' : 'Two seals needed') : ''),
       )
@@ -24,7 +26,14 @@ const seals = (s?: State) =>
     .join('')
 export const extraRules = '<h3>Second seals</h3>' + seals()
 export function showSeals(s: State) {
-  modal('Lasting effects', seals(s))
+  modal(
+    'Lasting effects',
+    box(
+      sprite(5) +
+        '<b>Royal seals</b>' +
+        small('The second seal changes income permanently. Further seals add no lasting change.'),
+    ) + seals(s),
+  )
 }
 
 function balances(s: State) {
@@ -34,7 +43,7 @@ function balances(s: State) {
         const stock = s.stock[i]!,
           floor = s.c.floor[i]!
         return box(
-          `<span>${a}</span><strong>${stock}</strong>${signed(s.income[i]!)}/yr
+          `${sprite(i)}<span>${a}</span><strong>${stock}</strong><span>${signed(s.income[i]!)}/yr</span>
   <div class="bar"><i style="width:${(100 * stock) / 18}%"></i></div>Min ${floor}`,
           'account' + (stock < floor ? ' risk' : ''),
         )
@@ -47,7 +56,8 @@ export function board(s: State, target?: number) {
   const [j, n] = s.c.crises[s.t - 1]!,
     old = expiring(s)
   const crisis = box(
-    between('<h3>' + accounts[j] + ' crisis</h3>', cap('−' + n)) +
+    sprite(6) +
+      between('<h3>' + accounts[j] + ' crisis</h3>', cap('−' + n)) +
       (old
         ? small('Expires · ' + bills[old]![0]) + small('Income shift · ' + reversed(old))
         : small('No law expires this year.')),
@@ -62,9 +72,13 @@ export function board(s: State, target?: number) {
       const stamp = `<span class="stamp" style="color:${colors[tag]}">${accounts[tag]} ${count + 1}</span>`
       return option(
         k,
-        between('<strong>' + name + '</strong>', stamp) +
-          small(change(v)) +
-          (count === 1 ? box('Permanent · ' + effect[0] + small(change(effect[1])), 'consequence') : ''),
+        sprite(tag) +
+          box(
+            between('<strong>' + name + '</strong>', stamp) +
+              small(change(v)) +
+              (count === 1 ? box('Permanent · ' + effect[0] + small(change(effect[1])), 'consequence') : ''),
+            'bill',
+          ),
         target,
         false,
         'law',
@@ -72,15 +86,17 @@ export function board(s: State, target?: number) {
     })
     .join('')
   return (
-    balances(s) +
-    crisis +
-    between(cap('Pass one law'), small('Applies for 6 years')) +
-    box(laws, 'stack') +
-    box(button('seals', 'Seals & effects') + button('reference', 'All ballots'), 'grid') +
-    small(
-      s.acts.length
-        ? 'Last vote · ' + bills[s.acts.at(-1)!]![0]
-        : 'The second seal of each type changes income permanently.',
+    box(balances(s) + crisis, 'position') +
+    box(
+      between(cap('Pass one law'), small('Applies for 6 years')) +
+        box(laws, 'stack') +
+        button('seals', sprite(7) + 'Seals & effects', '', 'full') +
+        small(
+          s.acts.length
+            ? 'Last vote · ' + bills[s.acts.at(-1)!]![0]
+            : 'The second seal of each type changes income permanently.',
+        ),
+      'choices',
     )
   )
 }
@@ -135,7 +151,8 @@ export function history(c: Scenario, path: number[]) {
         const [j, n] = c.crises[i]!,
           out = expiring(s)
         return box(
-          cap('Year ' + (i + 1)) +
+          sprite(8) +
+            cap('Year ' + (i + 1)) +
             '<h3>' +
             bills[k]![0] +
             '</h3>' +

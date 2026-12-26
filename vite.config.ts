@@ -7,8 +7,8 @@ export default defineConfig({
       name: 'The Kingdom of Unintended Consequences',
       shortName: 'Edict',
       description: 'Rule for twelve years. Pass laws that expire and live with effects that last.',
-      bar: '#9a4b23',
-      paper: '#faf9f5',
+      bar: '#351317',
+      paper: '#f3e8d2',
     }),
   ],
 })
