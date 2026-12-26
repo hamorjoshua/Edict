@@ -74,10 +74,19 @@
   color: var(--ink);
 }
 .bar {
+  position: relative;
   width: 76%;
   height: 4px;
   background: #eaddbf;
   margin: 3px 0;
+}
+.bar::after {
+  content: '';
+  position: absolute;
+  left: var(--floor);
+  inset-block: -2px;
+  border-left: 2px solid var(--ink);
+  box-shadow: 1px 0 var(--card);
 }
 .bar i {
   display: block;
@@ -113,42 +122,6 @@
   width: 44px;
   margin-right: 9px;
 }
-.law {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  min-height: 72px;
-  background-image: linear-gradient(105deg, #ce9c491e, transparent 55%);
-  border-color: #c8a673;
-}
-.bill {
-  flex: 1;
-}
-.law strong {
-  font:
-    700 18px/1.1 Georgia,
-    serif;
-}
-.law small {
-  margin-top: 4px;
-  color: #5c392b;
-}
-.stamp {
-  font-size: 12px;
-  font-weight: 750;
-}
-.consequence {
-  color: var(--accent);
-  font-size: 13px;
-  line-height: 1.25;
-  border-top: 1px dashed var(--edge);
-  margin-top: 6px;
-  padding-top: 6px;
-}
-.consequence small {
-  margin: 1px 0 0;
-}
 [data-op='seals'] {
   background: transparent;
   box-shadow: none;
@@ -160,21 +133,24 @@
   width: 36px;
   margin-right: 10px;
 }
-@media (max-width: 365px) {
-  .law {
-    padding: 9px 8px;
-    gap: 6px;
-  }
-  .law .sprite {
-    width: 39px;
-  }
-  .law strong {
-    font-size: 16px;
-  }
-  .stamp {
-    font-size: 11px;
-  }
-  .balances {
-    margin-inline: -4px;
-  }
+.crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.crest > i:not(.sprite) {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f9edd1;
+  border: 1px solid #b79a66;
+  box-shadow: inset 0 1px 2px #432b1e33;
+}
+.crest > i.set {
+  background: var(--wax);
+  border-color: var(--wax);
+  box-shadow:
+    0 1px 1px #44271a66,
+    inset 0 0 0 1px #ffe6a088;
 }

@@ -44,3 +44,22 @@ test('a loss explains the vote, income and crisis from the last opening stock', 
   assert.match(history(c, path), /Food<\/b> 2 −1 income −5 crisis → <b>0/)
   assert.match(result(lost).details, /Food<\/b> 2 −1 income −5 crisis → <b>0/)
 })
+
+test('the royal calendar separates expired seals, the open vote and its remaining term', () => {
+  let s = initial(guide)
+  for (const k of line) {
+    const html = board(s)
+    const track = html.split('class="reign">')[1]!.split('</div>')[0]!
+    assert.equal(track.match(/class="expired"/g)?.length ?? 0, Math.max(0, s.t - 6))
+    assert.equal(track.match(/class="term"/g)?.length ?? 0, Math.min(5, 12 - s.t))
+    assert.ok(track.includes('Year ' + s.t + ' · Vote now'))
+    assert.equal(
+      html.match(/class="set"/g)?.length ?? 0,
+      s.counts.reduce((sum, n) => sum + Math.min(n, 2), 0),
+    )
+    for (const i of accounts.keys()) {
+      assert.ok(html.includes('--floor:' + (100 * s.c.floor[i]!) / 18 + '%'))
+    }
+    s = apply(s, k)
+  }
+})
